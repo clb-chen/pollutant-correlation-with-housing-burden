@@ -33,120 +33,6 @@ inc_df.head() # Caleb  5/5
 env_df.info()
 inc_df.info() # Caleb 5/5
 
-"""Text box: Put down your tasks' info here:
-
-1.   **Keep columns (bold definites,** unbold if unsure):
-2.   List item
-3.   List item
-
-Caleb:
-
-**0. Updates:** I updated csv read code for the median income csv to now use the edited csv.
-
-**1. Keep Columns:**
-1. County:
-   * (env_df Column #2) California County
-   * (inc_df Column #1) County
-2. Environmental:
-   * (env 11) Ozone
-   * (env 13) Pm2.5
-   * (env 15) Diesel PM
-   * (env 17) Drinking Water // ?
-   * (env 19) Pesticides
-   * (env 21) Tox. Release // ?
-   * (env 23) Traffic // ?
-   * (env 25) Cleanup Sites
-   * (env 27) Growndwater Threats
-   * (env 29) Haz. Waste
-   * (env 33) Solid Waste
-   * (env 35) Pollution Burden
-3. Socioeconomic Status Indicators:
-   * (inc 2) Value (Dollars) // refers to the median income of that county!   
-   * (env 44) Education // ?
-   * (env 48) Poverty
-   * (env 50) Unemployment
-   * (env 52) Housing Burden!!!!
-
-**2. Grouping Counties:** In my opinion, we should group columns of the env_df file by averaging all values in the same column for rows belonging in the same county. We should first count how many rows contain the same value in column 2 (California County), maybe create a row that adds all of the values together and divide by the number of rows containing that value.
-* ex.: There are 199 rows that have the column 2 value "Fresno", so maybe we can create a new dataframe and a row within it that have the same columns, but values in each column are the average values of the 199 rows.
-
-Then we can append column 2 from the median income csv to this new dataframe since the number of rows (number of counties: 58) should be the same.
-
-**3. Handling Nulls:** Honestly idk what to do with the nulls because on my end they're appearing as zeroes, and I don't know if that means if (1) the researchers actually collected zero as the data or (2) no data, meaning null...
-* Maybe reading through the Metadata PDF (below) can help us determine this..?
-
-**4. Suggestions:**
-* Go through the Metadata PDF https://data.ca.gov/dataset/calenviroscreen-3-0-results/resource/850cbbb8-f616-48c0-9240-971003c99413 and read more about the units + collection methodology for each of the predictors. I realize that for columns like "Ozone" and "PM2.5," we know that it must be somewhat related to ozone and PM2.5 but not really what the numbers mean. For the columns marked //? it means that I'm not really sure what the column means right now, but it seems important and we might be interested in keeping it
-
-Shirley:
-
-1. Keep columns:
-
-**county** - required for grouping
-
-**median house hold** - primary SES variable
-
-poverty rate
-
-housing cost burden percentage
-
-**PM2.5** - air pollution
-
-Ozone
-
-**toxic release**
-
-2. Aggregating cities to counties
-
-use mean(average) for variables like income, pm2.5, etc.
-
-code:
-
-df_county = df.groupby("County").agg({
-
-    "PM25": "mean",
-
-    "Income": "mean",
-
-    "Poverty": "mean",
-
-    "HousingBurden": "mean",
-
-    "SuperfundSites": "sum"
-
-}).reset_index()
-
-3. missing values
-
-after selecting related variables, we examine missing values
-
-check:
-
-df.isnull().sum()
-
-Since all variables represent real-world measurements, we should avoid extreme or unrealistic values
-
-* small amount of missing - use median imputation:
-
-df["PM25"].fillna(df["PM25"].median(), inplace=True)
-
-* large missing - drop the column
-
-* entire county missing - drop the row
-
-Plan (?)
-1. Drop unwanted columns
-  * new dataframe w/ only wanted columns
-2. Drop a row if its county is null
-3. Fill in nulls w/ median // median for each specific county!
-  * example: create a "Fresno ozone" list that have all values from the ozone column for fresno rows
-  * take median of "Fresno ozone" list
-  * for every null in the ozone column for fresno rows, insert the median there
-  * repeat for other env. predictors for Fresno
-  * repeat for other counties
-4. Group rows w/ same county
-"""
-
 # DROP UNWANTED COLUMNS
 df_coldrop = pd.DataFrame({'California County': env_df['California County'],
                            'Ozone': env_df['Ozone'], 'PM2.5': env_df['PM2.5'],
@@ -228,8 +114,6 @@ plt.title("Correlation Between All Features", fontsize=14)
 plt.tight_layout()
 plt.show()
 
-"""interesting! okay, since we're using housing burden as the ses indicator, you can see from the heatmap that many of the variables are minimally related to housing burden. we can say anything less than 0.1 is 'insignificant', but that is just for linear association. it is possible that there's a non-linear relationship. higher correlations could indicate multicollinearity (variables are associated with each other, which can skew results or serve as duplicates - knowing one is like knowing the other in terms of how it affects the target), but given that the highest is 0.58, it shouldn't be an issue. we'll train a model first to find out what matters. we can drop after if certain variables don't help the model and removal could improve accuracy."""
-
 # plotting relationships between each variable and housing burden
 pp = sns.pairplot(data=final_df,
                   y_vars=['Housing Burden'],
@@ -237,16 +121,7 @@ pp = sns.pairplot(data=final_df,
                           'Pesticides', 'Tox. Release', 'Traffic',
                           'Cleanup Sites', 'Groundwater Threats',
                           'Haz. Waste', 'Solid Waste', 'Pollution Burden'])
-
-"""pairplots don't always reveal obvious relationships. ml can likely find something if there's anything. so we'll train a model and find feature importance on it to see the answer."""
-
 # initial model training
-
-"""### Preparing Data for Machine Learning
-
-First, we need to separate our features (independent variables) from our target variable ('Housing Burden'). Then, we'll split the data into training and testing sets. The training set will be used to teach the model, and the testing set will be used to evaluate how well the model generalizes to new, unseen data.
-"""
-
 from sklearn.model_selection import train_test_split
 
 # Define features (X) and target (y)
